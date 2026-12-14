@@ -59,3 +59,50 @@ A strong solution will usually:
 - avoid running as root
 - keep `docker compose up --build` working
 - clearly explain prioritization and tradeoffs
+
+## Chainguard Migration Summary
+
+### Objective
+Migrate the existing Python Flask and PostgreSQL application to Chainguard Images and Libraries while maintaining application functionality and reducing the software supply chain attack surface.
+
+### Technical Changes
+- Replaced the original Python and PostgreSQL base images with Chainguard Images.
+- Implemented a multi-stage Dockerfile to separate build-time dependencies from runtime requirements.
+- Configured Chainguard Libraries using Docker build-time secrets.
+- Removed unnecessary runtime tools, including curl, Vim and Netcat.
+- Configured the web application to run as a non-root user.
+- Resolved PostgreSQL driver compatibility and native library dependencies.
+- Updated Gunicorn to address identified vulnerabilities.
+- Implemented database healthchecks and preserved the original database volume for rollback.
+
+### Security and Performance Results
+
+| Metric | Before | After | Reduction |
+|---|---:|---:|---:|
+| Combined image size | 1,005 MB | 745 MB | 25.9% |
+| Total vulnerability findings | 245 | 33 | 86.5% |
+| Critical findings | 4 | 0 | 100% |
+| High-severity findings | 46 | 17 | 63.0% |
+| Medium-severity findings | 53 | 11 | 79.2% |
+
+Results were collected using Docker Scout and Docker image-size reporting.
+
+### Application Validation
+Successfully validated application availability, task creation, completion, deletion, database connectivity, health endpoint functionality and non-root execution of the web application.
+
+### Build Requirements
+Docker Desktop or Docker Engine with Compose and valid Chainguard Libraries credentials are required. Configure the CG_PIP_CONFIG environment variable with the authenticated Chainguard Python package index configuration before running docker compose up --build. The configuration is passed to the builder as a Docker secret. Actual credentials must not be committed to the repository.
+
+### Risks and Trade-offs
+- Public Chainguard image availability required Python and PostgreSQL major-version changes.
+- A new PostgreSQL database volume was initialized rather than migrating existing records.
+- Sixteen high-severity findings were associated with a PostgreSQL-related package for which the scanner's recommended patched version was unavailable in the configured repository.
+- One additional high-severity finding associated with Setuptools requires further investigation.
+- The use of latest image tags requires ongoing compatibility testing and vulnerability scanning.
+- Vulnerability results are point-in-time observations and reflect multiple changes, including version upgrades.
+
+### Recommended Next Steps
+In a customer engagement, I would recommend version-specific image access, automated image rebuilding and scanning through CI/CD, dependency provenance verification, production data migration planning and a phased rollout with rollback procedures.
+
+### AI Usage Disclosure
+ChatGPT assisted with technical guidance, Dockerfile and Compose modifications, command recommendations, troubleshooting, vulnerability analysis and documentation. I reviewed the recommendations, implemented the changes in my local environment and performed functional and security validation.
