@@ -75,6 +75,24 @@ Migrate the existing Python Flask and PostgreSQL application to Chainguard Image
 - Updated Gunicorn to address identified vulnerabilities.
 - Implemented database healthchecks and preserved the original database volume for rollback.
 
+### Key Technical Challenges and Resolutions
+
+Initial Application Troubleshooting
+
+The original Flask application failed to start because of a mismatch between the PostgreSQL driver requested by SQLAlchemy and the driver installed through the application's Python dependencies. I reviewed the container logs and explicitly configured the connection to use psycopg2. This established a functional baseline before beginning the Chainguard migration.
+
+Python Dependency Compatibility
+
+The originally pinned psycopg2-binary version 2.9.9 was unavailable under the new build configuration. I updated the dependency to version 2.9.13 to minimize compatibility changes while remaining within the same release series.
+
+Build-Time and Runtime Dependencies
+
+The updated PostgreSQL driver required native compilation, which introduced additional build-time dependencies, including GCC and PostgreSQL development packages. After successfully building the image, runtime testing identified a missing PostgreSQL client library (libpq.so.5). I addressed these requirements through the multi-stage Dockerfile while keeping unnecessary development tools out of the runtime image.
+
+PostgreSQL Migration
+
+The migration introduced a PostgreSQL major-version change. Rather than risk compatibility issues with the existing database files, I configured a separate persistent volume and retained the original volume for potential rollback. A database health check was also introduced to ensure PostgreSQL was ready before starting the web application.
+
 ### Security and Performance Results
 
 | Metric | Before | After | Reduction |
