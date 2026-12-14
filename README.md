@@ -105,4 +105,15 @@ Docker Desktop or Docker Engine with Compose and valid Chainguard Libraries cred
 In a customer engagement, I would recommend version-specific image access, automated image rebuilding and scanning through CI/CD, dependency provenance verification, production data migration planning and a phased rollout with rollback procedures.
 
 ### AI Usage Disclosure
-ChatGPT assisted with technical guidance, Dockerfile and Compose modifications, command recommendations, troubleshooting, vulnerability analysis and documentation. I reviewed the recommendations, implemented the changes in my local environment and performed functional and security validation.
+During the technical assessment, I leveraged ChatGPT as a supplemental technical resource to support my migration to Chainguard Images and Libraries.
+
+The primary areas of AI assistance included:
+- Python troubleshooting: Interpreting application errors, identifying dependency mismatches, evaluating compatible package versions, and resolving build-time and runtime library requirements.
+- Multi-stage build and Dockerfile: AI recommended a multi-stage build and assisted with rewriting the Dockerfile to separate build-time dependencies from runtime requirements.
+- Docker Compose: AI assisted with rewriting the configuration to support Chainguard PostgreSQL, database health checks, persistent storage, and build-time secrets.
+- Chainguard Libraries: Assistance with configuring authentication and securely providing package repository credentials during the build.
+- Vulnerability analysis: Interpreting Docker Scout findings and evaluating potential remediation options.
+- GitHub and documentation: Guidance on Git commands, configuration troubleshooting, and organizing technical documentation.
+I implemented the recommended changes in my local environment, executed the migration, performed before-and-after vulnerability scans, documented the results, and validated application functionality.
+
+The assessment provided an opportunity to apply the foundational Docker knowledge I developed during my interview preparation while gaining practical experience with Chainguard Images and Libraries.
